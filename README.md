@@ -36,13 +36,24 @@ Ilustrações, fotos de produto e logo saem do banco global da Propspeed.
 
 ## Como regerar
 
-A fonte é `../calculadora-br.html`. O `index.html` daqui é aquele arquivo com o
-esqueleto HTML que uma página hospedada precisa — `<!doctype>`, `<head>` com
-charset, viewport e metadados. Nada do conteúdo é alterado.
+São três etapas, de trás para frente: o plugin é a fonte de tudo.
 
 ```bash
+# 1. desenhos — só quando o bundle da matriz mudar
+python3 ../_ferramentas/gerar-ilustracoes.py
+
+# 2. prévia de arquivo único, a partir do plugin
+python3 ../_ferramentas/gerar-previa.py
+
+# 3. esta página, a partir da prévia
 ./gerar.sh
 ```
+
+O passo 1 baixa o bundle da calculadora oficial e regera as ilustrações de cena.
+O passo 2 monta `../calculadora-br.html` com CSS, JS e imagens do plugin
+embutidos. O passo 3 acrescenta a esse arquivo o esqueleto HTML que uma página
+hospedada precisa — `<!doctype>`, `<head>` com charset, viewport e metadados.
+Nada do conteúdo é alterado no caminho.
 
 Depois: `git add -A && git commit && git push`. O GitHub Pages republica sozinho.
 
