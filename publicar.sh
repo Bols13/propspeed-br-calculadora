@@ -11,37 +11,37 @@ cd "$(dirname "$0")"
 GH=${GH:-$HOME/.local/bin/gh}
 REPO=${REPO:-propspeed-br-calculadora}
 
-"$GH" auth status --hostname github.com >/dev/null 2>&1 || {
+"${GH}" auth status --hostname github.com >/dev/null 2>&1 || {
   echo "Não está logado. Rode primeiro:"
-  echo "  $GH auth login --hostname github.com --git-protocol https --web --scopes repo"
+  echo "  ${GH} auth login --hostname github.com --git-protocol https --web --scopes repo"
   exit 1
 }
 
-USUARIO=$("$GH" api user --jq .login)
-echo "Conta: $USUARIO"
+USUARIO=$("${GH}" api user --jq .login)
+echo "Conta: ${USUARIO}"
 
 ./gerar.sh
 git add -A
 git diff --cached --quiet || git commit -m "Atualiza prévia da Calculadora de Rendimento"
 
-if ! "$GH" repo view "$USUARIO/$REPO" >/dev/null 2>&1; then
-  echo "Criando $USUARIO/$REPO…"
-  "$GH" repo create "$USUARIO/$REPO" \
+if ! "${GH}" repo view "${USUARIO}/${REPO}" >/dev/null 2>&1; then
+  echo "Criando ${USUARIO}/${REPO}..."
+  "${GH}" repo create "${USUARIO}/${REPO}" \
     --public \
     --description "Prévia da Calculadora de Rendimento Propspeed Brasil (não é produção)" \
     --source . --remote origin --push
 else
-  git remote get-url origin >/dev/null 2>&1 || git remote add origin "https://github.com/$USUARIO/$REPO.git"
+  git remote get-url origin >/dev/null 2>&1 || git remote add origin "https://github.com/${USUARIO}/${REPO}.git"
   git push -u origin main
 fi
 
-echo "Ligando o GitHub Pages…"
-"$GH" api -X POST "repos/$USUARIO/$REPO/pages" \
+echo "Ligando o GitHub Pages..."
+"${GH}" api -X POST "repos/${USUARIO}/${REPO}/pages" \
   -f "source[branch]=main" -f "source[path]=/" >/dev/null 2>&1 \
-  || "$GH" api -X PUT "repos/$USUARIO/$REPO/pages" \
+  || "${GH}" api -X PUT "repos/${USUARIO}/${REPO}/pages" \
        -f "source[branch]=main" -f "source[path]=/" >/dev/null 2>&1 || true
 
 sleep 5
-URL=$("$GH" api "repos/$USUARIO/$REPO/pages" --jq .html_url 2>/dev/null || echo "https://$USUARIO.github.io/$REPO/")
+URL=$("${GH}" api "repos/${USUARIO}/${REPO}/pages" --jq .html_url 2>/dev/null || echo "https://${USUARIO}.github.io/${REPO}/")
 echo
-echo "No ar (a primeira publicação leva 1-2 minutos): $URL"
+echo "No ar (a primeira publicação leva 1-2 minutos): ${URL}"
